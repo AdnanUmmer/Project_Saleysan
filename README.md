@@ -50,31 +50,46 @@ Open http://127.0.0.1:8000 and http://127.0.0.1:8000/admin/.
 
 `seed_content` loads the content from the mission/vision deck and placeholder contacts. Running it again only fills empty tables. `--reset` wipes the content and reseeds it (messages, subscribers and users are kept).
 
-## Deploying
+## Deploying to a Hostinger VPS
 
-Set these environment variables:
+Hostinger only runs Python/Django on its **VPS** plans (not Web or Cloud hosting). The `deploy/` folder sets up
+nginx + gunicorn + free HTTPS (Let's Encrypt) on a fresh Ubuntu VPS with one script.
 
+1. **Get a VPS** in hPanel. Choose the **Ubuntu 24.04** template (plain OS, no control panel). KVM 1 is enough to start.
+   Note the server's IP address and root password.
+2. **Point your domain** at the VPS: in hPanel → Domains → DNS, set an `A` record for `@` and one for `www` to the VPS IP.
+   DNS can take from a few minutes to a few hours to update.
+3. **Connect** from PowerShell (or the browser terminal in hPanel): `ssh root@YOUR_SERVER_IP`
+4. **Run the setup script** (replace the domain and email):
+   ```
+   curl -fsSL https://raw.githubusercontent.com/AdnanUmmer/Project_Saleysan/main/deploy/setup.sh -o setup.sh
+   bash setup.sh yourdomain.com you@example.com
+   ```
+   No domain yet? Run `bash setup.sh` and the site is served on `http://YOUR_SERVER_IP`; run it again with the domain later.
+   The script installs everything, creates `/srv/saleysan/app/.env` with a random secret key, loads the starter content,
+   and gets the HTTPS certificate.
+5. **Create your admin login** (the command is printed at the end of the script):
+   ```
+   sudo -u saleysan -H bash -c 'cd /srv/saleysan/app && .venv/bin/python manage.py createsuperuser'
+   ```
+
+**Updating the live site** after you push changes to GitHub:
 ```
-DJANGO_DEBUG=0
-DJANGO_SECRET_KEY=<long random string>
-DJANGO_ALLOWED_HOSTS=saleysan.com,www.saleysan.com
-DJANGO_CSRF_TRUSTED_ORIGINS=https://saleysan.com,https://www.saleysan.com
-# optional, for contact-form email notifications
-DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-EMAIL_HOST=... EMAIL_PORT=587 EMAIL_HOST_USER=... EMAIL_HOST_PASSWORD=... DEFAULT_FROM_EMAIL=...
+bash /srv/saleysan/app/deploy/update.sh
 ```
 
-Then run:
+**Useful commands on the server**
+- Logs: `journalctl -u saleysan -f`
+- Restart: `systemctl restart saleysan`
+- Settings (email, domains): edit `/srv/saleysan/app/.env` (see `.env.example`), then restart.
+- Back up: the database is `/srv/saleysan/app/db.sqlite3`, uploads are in `/srv/saleysan/app/media/`.
+  Hostinger VPS also has snapshots and weekly backups in hPanel.
 
-```
-python manage.py collectstatic --noinput
-python manage.py migrate
-gunicorn saleysan.wsgi --workers 3
-```
+If the GitHub repository is **private**, the server can't download it anonymously: either make the repo public, or
+clone with a GitHub personal access token: `REPO=https://<token>@github.com/AdnanUmmer/Project_Saleysan.git bash setup.sh ...`.
 
-SQLite works for a small site. To switch to PostgreSQL, change `DATABASES` in `saleysan/settings.py`. Uploaded media is stored in `media/`; on a bigger deployment, serve it through nginx or a CDN.
-
-After going live, submit `https://<domain>/sitemap.xml` in Google Search Console and fill in the verification code and Analytics ID under **Site settings → SEO defaults**.
+After going live, submit `https://<domain>/sitemap.xml` in Google Search Console and fill in the verification code and
+Analytics ID under **Site settings → SEO defaults**.
 
 ## Placeholders to replace
 

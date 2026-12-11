@@ -208,8 +208,8 @@ def contact(request):
     site = SiteSettings.load()
     if request.method == "POST":
         form = ContactForm(request.POST)
-        ip = (request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
-              or request.META.get("REMOTE_ADDR"))
+        # X-Real-IP is set by our nginx config to the real client address (can't be faked by visitors).
+        ip = request.META.get("HTTP_X_REAL_IP") or request.META.get("REMOTE_ADDR") or "unknown"
         rate_key = f"contact-rate:{ip}"
         attempts = cache.get(rate_key, 0)
         if attempts >= 5:
