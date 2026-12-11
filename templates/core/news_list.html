@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block extra_meta %}
+{% if page_obj.has_previous %}<link rel="prev" href="?page={{ page_obj.previous_page_number }}">{% endif %}
+{% if page_obj.has_next %}<link rel="next" href="?page={{ page_obj.next_page_number }}">{% endif %}
+{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="section">
+  <div class="container">
+    <div class="news-toolbar">
+      <nav class="cat-filter" aria-label="Categories">
+        <a href="{% url 'core:news' %}" class="{% if not active_category %}active{% endif %}">All</a>
+        {% for c in categories %}<a href="{{ c.get_absolute_url }}" class="{% if active_category == c %}active{% endif %}">{{ c.name }}</a>{% endfor %}
+      </nav>
+      <form class="search-form" method="get" action="{% url 'core:news' %}" role="search">
+        <label for="news-q" class="sr-only">Search articles</label>
+        <input id="news-q" type="search" name="q" value="{{ q }}" placeholder="Search articles">
+        <button type="submit" aria-label="Search">{% icon 'search' 18 %}</button>
+      </form>
+    </div>
+
+    {% if featured %}
+    <a class="featured-post reveal" href="{{ featured.get_absolute_url }}">
+      <img src="{% img_url featured.cover_image 'img/market-africa.jpg' %}" alt="{{ featured.cover_image_alt|default:featured.title }}">
+      <div class="fp-body">
+        <div class="meta"><span class="cat">Featured{% if featured.category %} · {{ featured.category.name }}{% endif %}</span><time datetime="{{ featured.published_at|date:'c' }}">{{ featured.published_at|date:"M j, Y" }}</time></div>
+        <h2 style="font-size:clamp(1.8rem,3vw,2.6rem);margin:0">{{ featured.title }}</h2>
+        <p style="color:var(--muted)">{{ featured.excerpt }}</p>
+        <span class="text-link" style="align-self:flex-start">Read article {% icon 'arrow-right' 16 %}</span>
+      </div>
+    </a>
+    {% endif %}
+
+    {% if q %}<p style="color:var(--muted)">Results for “{{ q }}”: {{ page_obj.paginator.count }} article{{ page_obj.paginator.count|pluralize }}</p>{% endif %}
+
+    {% if page_obj.object_list %}
+    <div class="grid grid-3" style="gap:48px 28px">
+      {% for post in page_obj %}<div class="reveal">{% include "partials/post_card.html" %}</div>{% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No articles found{% if q %} for “{{ q }}”{% endif %}.</div>
+    {% endif %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Pagination">
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">‹</a>{% endif %}
+      {% for n in page_obj.paginator.page_range %}
+        {% if n == page_obj.number %}<span class="current" aria-current="page">{{ n }}</span>{% else %}<a href="?page={{ n }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ n }}</a>{% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">›</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}

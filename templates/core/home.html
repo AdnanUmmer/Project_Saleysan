@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+
+{% block preload %}<link rel="preload" as="image" href="{% img_url page.hero_image 'img/hero-woman-phone.jpg' %}">{% endblock %}
+
+{% block content %}
+{# ================= HERO ================= #}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      {% if site.ussd_code %}<div class="hero-code">{{ site.ussd_code|keycaps }} <span>Dial it. That's the whole app.</span></div>{% endif %}
+      <h1>{{ page.hero_title|mark }}</h1>
+      {% if page.hero_subtitle %}<p class="hero-sub">{{ page.hero_subtitle }}</p>{% endif %}
+      <div class="hero-actions">
+        {% if page.hero_primary_text %}<a class="btn btn-ink" href="{{ page.hero_primary_url }}">{{ page.hero_primary_text }} {% icon 'arrow-right' 18 %}</a>{% endif %}
+        {% if page.hero_secondary_text %}<a class="text-link" href="{{ page.hero_secondary_url }}">{{ page.hero_secondary_text }}</a>{% endif %}
+      </div>
+      {% if stats %}
+      <div class="specs">
+        {% for s in stats|slice:":3" %}<div><strong>{{ s.value }}</strong><span>{{ s.label }}</span></div>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="hero-media">
+      <div class="card-frame">
+        <img src="{% img_url page.hero_image 'img/hero-woman-phone.jpg' %}" alt="{{ page.hero_image_alt }}" width="800" height="1000" fetchpriority="high">
+        <div class="sms" aria-hidden="true">
+          <div class="sms-head"><strong>{{ site.site_name|upper }}</strong><span>now</span></div>
+          <p>Transfer complete. You sent 50.00 to +XXX ••• 123. Ref SY-000123.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include "partials/simulator.html" %}
+
+{# ================= STATEMENT / MISSION ================= #}
+<section class="section">
+  <div class="container statement">
+    <div>
+      <span class="label">The problem</span>
+      <h2>{{ page.intro_heading|default:"Mobile money is everywhere. Borders still aren't."|mark }}</h2>
+    </div>
+    <div>
+      {% if page.intro_body %}<div class="prose">{{ page.intro_body|safe }}</div>{% endif %}
+      {% if site.mission %}<div class="mv"><span class="label">Mission</span><p>{{ site.mission }}</p></div>{% endif %}
+      {% if site.vision %}<div class="mv"><span class="label">Vision</span><p>{{ site.vision }}</p></div>{% endif %}
+    </div>
+  </div>
+</section>
+
+{# ================= SERVICES ================= #}
+{% if people_services or business_services %}
+<section class="section section-white">
+  <div class="container">
+    <div class="head-row">
+      <div class="section-head"><span class="label">What Saleysan does</span><h2>One short code. Two sides of the network.</h2></div>
+      <a class="text-link" href="{% url 'core:solutions' %}">All solutions {% icon 'arrow-right' 16 %}</a>
+    </div>
+    <div class="two-lists">
+      {% if people_services %}
+      <div>
+        <div class="list-title"><h3>For people & families</h3><span class="mono" style="color:var(--muted);font-size:.8rem">{{ people_services|length|stringformat:"02d" }}</span></div>
+        <ol class="ilist">
+          {% for s in people_services %}<li><span class="idx">{{ forloop.counter|stringformat:"02d" }}</span><div><h4>{{ s.title }}</h4><p>{{ s.summary }}</p></div></li>{% endfor %}
+        </ol>
+      </div>
+      {% endif %}
+      {% if business_services %}
+      <div>
+        <div class="list-title"><h3>For operators & partners</h3><span class="mono" style="color:var(--muted);font-size:.8rem">{{ business_services|length|stringformat:"02d" }}</span></div>
+        <ol class="ilist">
+          {% for s in business_services %}<li><span class="idx">{{ forloop.counter|stringformat:"02d" }}</span><div><h4>{{ s.title }}</h4><p>{{ s.summary }}</p></div></li>{% endfor %}
+        </ol>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ================= MARKETS ================= #}
+{% if markets %}
+<section class="section">
+  <div class="container">
+    <div class="head-row">
+      <div class="section-head"><span class="label">Where we're starting</span><h2>Built for the places phones already reach.</h2></div>
+      <p style="max-width:380px;color:var(--muted);margin:0">Regions where mobile money is part of daily life, but sending value across a border is still slow, costly or out of reach.</p>
+    </div>
+    <div class="panels">
+      {% for m in markets %}
+      <article class="panel">
+        <img src="{% img_url m.image 'img/market-africa.jpg' %}" alt="" loading="lazy">
+        <div class="panel-body">
+          <span class="idx">{{ forloop.counter|stringformat:"02d" }} / {{ markets|length|stringformat:"02d" }}</span>
+          <h3>{{ m.name }}</h3>
+          <p>{{ m.description }}</p>
+          {% if m.country_list %}<div class="chips">{% for c in m.country_list %}<span class="chip">{{ c }}</span>{% endfor %}</div>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ================= ROADMAP ================= #}
+{% if phases %}
+<section class="section section-soft">
+  <div class="container">
+    <div class="head-row">
+      <div class="section-head"><span class="label">Roadmap</span><h2>From USSD rails to a borderless ecosystem.</h2></div>
+      <a class="text-link" href="{% url 'core:roadmap' %}">Full roadmap {% icon 'arrow-right' 16 %}</a>
+    </div>
+    <div class="track">
+      {% for ph in phases %}
+      <div class="stop{% if ph.status == 'now' %} now{% endif %}">
+        <span class="node" aria-hidden="true"></span>
+        {% if ph.status == 'now' %}<span class="here">WE ARE HERE</span>{% endif %}
+        <div class="meta-line">Phase {{ ph.number }} · {{ ph.timeframe }}</div>
+        <h3>{{ ph.title }}</h3>
+        <p>{{ ph.goal }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ================= PILLARS ================= #}
+{% if pillars %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><span class="label">Strategic pillars</span><h2>What we hold ourselves to.</h2></div>
+    <div class="pillar-rows">
+      {% for p in pillars %}
+      <div class="pillar-row"><span class="n">{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ p.title }}</h3><p>{{ p.objective }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ================= FAQ ================= #}
+{% if faqs %}
+<section class="section section-white">
+  <div class="container faq-split">
+    <div class="sticky">
+      <span class="label">FAQ</span>
+      <h2>Before you dial.</h2>
+      <p style="color:var(--muted)">Short answers to what people ask first.</p>
+      <a class="text-link" href="{% url 'core:faq' %}">All questions {% icon 'arrow-right' 16 %}</a>
+    </div>
+    {% include "partials/faq_list.html" with faqs=faqs %}
+  </div>
+</section>
+{% endif %}
+
+{# ================= NEWS ================= #}
+{% if posts %}
+<section class="section">
+  <div class="container">
+    <div class="head-row">
+      <div class="section-head"><span class="label">News & insights</span><h2>Notes from the network.</h2></div>
+      <a class="text-link" href="{% url 'core:news' %}">All articles {% icon 'arrow-right' 16 %}</a>
+    </div>
+    <div class="grid grid-3" style="gap:40px 28px">
+      {% for post in posts %}<div>{% include "partials/post_card.html" %}</div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/simulator.js' %}?v=2" defer></script>{% endblock %}

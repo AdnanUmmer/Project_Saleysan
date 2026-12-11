@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+{% include "partials/intro.html" %}
+
+{% if site.mission or site.vision %}
+<section class="section section-white">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">Purpose</span><h2>Why we exist, and where we're going.</h2></div>
+    <div class="grid grid-2" style="gap:48px">
+      {% if site.mission %}<div class="mv-card reveal"><h3>{% icon 'send' 18 %} Mission</h3><p>{{ site.mission }}</p></div>{% endif %}
+      {% if site.vision %}<div class="mv-card reveal reveal-d1"><h3>{% icon 'globe' 18 %} Vision</h3><p>{{ site.vision }}</p></div>{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if stats %}
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">By the numbers</span><h2>What we're aiming for.</h2></div>
+    <div class="stats-band">
+      {% for s in stats %}<div class="stat reveal"><strong>{{ s.value }}</strong><span>{{ s.label }}</span></div>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if pillars %}
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">What guides us</span><h2>Five strategic pillars.</h2></div>
+    <div class="pillar-rows">
+      {% for p in pillars %}
+      <div class="pillar-row reveal"><span class="n">{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ p.title }}</h3><p>{{ p.objective }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if team %}
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">People</span><h2>The team behind {{ site.site_name }}.</h2></div>
+    <div class="grid grid-4" style="gap:40px 24px">
+      {% for m in team %}
+      <article class="team-card reveal">
+        {% if m.photo %}<img class="avatar" src="{{ m.photo.url }}" alt="{{ m.name }}" loading="lazy">{% else %}<span class="avatar">{{ m.initials }}</span>{% endif %}
+        <span class="role">{{ m.role }}</span>
+        <h3>{{ m.name }}</h3>
+        {% if m.bio %}<p style="color:var(--muted)">{{ m.bio }}</p>{% endif %}
+        {% if m.linkedin_url %}<a href="{{ m.linkedin_url }}" target="_blank" rel="noopener" aria-label="{{ m.name }} on LinkedIn">{% icon 'linkedin' 18 %}</a>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

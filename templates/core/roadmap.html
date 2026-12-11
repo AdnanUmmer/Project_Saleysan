@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+{% if phases %}
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">At a glance</span><h2>Three phases to a borderless financial ecosystem.</h2></div>
+    <div class="track">
+      {% for ph in phases %}
+      <a class="stop{% if ph.status == 'now' %} now{% endif %}" href="#phase-{{ ph.number }}" style="color:inherit">
+        <span class="node" aria-hidden="true"></span>
+        {% if ph.status == 'now' %}<span class="here">WE ARE HERE</span>{% endif %}
+        <div class="meta-line">Phase {{ ph.number }} · {{ ph.timeframe }}</div>
+        <h3>{{ ph.title }}</h3>
+        <p>{{ ph.goal }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/intro.html" %}
+
+{% if phases %}
+<section class="section section-white">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">In detail</span><h2>What each phase delivers.</h2></div>
+    <div class="phase-list">
+      {% for ph in phases %}
+      <article class="phase reveal{% if ph.status == 'now' %} is-now{% endif %}" id="phase-{{ ph.number }}">
+        <div class="phase-side">
+          <span class="phase-n">{{ ph.number|stringformat:"02d" }}</span>
+          <span class="badge badge-{{ ph.status }}">{{ ph.get_status_display }}</span>
+          <span class="phase-num">{{ ph.timeframe }}</span>
+        </div>
+        <div>
+          <h3>{{ ph.title }}</h3>
+          <div class="vt-goal"><strong>Goal:</strong> {{ ph.goal }}</div>
+          {% if ph.items.all %}
+          <ul class="checklist">{% for it in ph.items.all %}<li>{% icon 'check' 18 %}<span>{{ it.text }}</span></li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+        {% if ph.image %}<img class="phase-img" src="{{ ph.image.url }}" alt="Illustration for phase {{ ph.number }}: {{ ph.title }}" loading="lazy">{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if pillars %}
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">Key strategic objectives</span><h2>How we measure progress.</h2></div>
+    <div class="pillar-rows">
+      {% for p in pillars %}
+      <div class="pillar-row reveal"><span class="n">{{ forloop.counter|stringformat:"02d" }}</span><h3>{{ p.title }}</h3><p>{{ p.objective }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

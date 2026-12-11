@@ -1,0 +1,49 @@
+{% load site_tags %}
+{% if steps %}
+<section class="section on-dark" id="demo">
+  <div class="container sim">
+    <div>
+      <span class="label">Live demo · try it</span>
+      <h2>It's just a menu.<br>On <em class="hl">any</em> phone.</h2>
+      <p class="lead" style="color:#9fb0c8;max-width:520px">No app, no data, no smartphone. Press the glowing keys on the handset to send money across a border, the same way a Saleysan user would.</p>
+      <ol class="sim-steps">
+        {% for s in steps %}
+        <li data-sim-step>
+          <button type="button"><span class="num">{{ forloop.counter|stringformat:"02d" }}</span><strong>{{ s.title }}</strong><span class="desc">{{ s.description }}</span></button>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div style="position:relative" data-sim>
+      <div class="handset">
+        <div class="brandmark">SALEYSAN</div>
+        <div class="lcd" aria-live="polite">
+          <div class="lcd-bar"><span>{{ site.site_name }}</span><span>▂▄▆ GSM</span></div>
+          <div class="lcd-body">
+            {% with first=steps.0.phone_screen|lines %}
+            <div class="lcd-title">{{ first.0 }}</div>{% for l in first|slice:"1:" %}<div class="lcd-line">{{ l }}</div>{% endfor %}
+            {% endwith %}
+          </div>
+        </div>
+        <div class="softkeys">
+          <button type="button" class="call" data-key="call" aria-label="Call">{% icon 'tel' 18 %}</button>
+          <button type="button" class="ok" data-key="ok">OK</button>
+          <button type="button" class="end" data-key="end" aria-label="End">{% icon 'x' 18 %}</button>
+        </div>
+        <div class="pad">
+          <button type="button" data-key="1">1</button><button type="button" data-key="2">2<small>ABC</small></button><button type="button" data-key="3">3<small>DEF</small></button>
+          <button type="button" data-key="4">4<small>GHI</small></button><button type="button" data-key="5">5<small>JKL</small></button><button type="button" data-key="6">6<small>MNO</small></button>
+          <button type="button" data-key="7">7<small>PQRS</small></button><button type="button" data-key="8">8<small>TUV</small></button><button type="button" data-key="9">9<small>WXYZ</small></button>
+          <button type="button" data-key="*">*</button><button type="button" data-key="0">0<small>+</small></button><button type="button" data-key="#">#</button>
+        </div>
+      </div>
+      <div class="sms sim-sms" aria-live="polite">
+        <div class="sms-head"><strong>{{ site.site_name|upper }}</strong><span>SMS · now</span></div>
+        <p>Transfer sent. Ref SY-000123. Fees were shown before you confirmed. Thank you for using {{ site.site_name }}.</p>
+      </div>
+      <p class="sim-hint"></p>
+    </div>
+  </div>
+  {{ sim|json_script:"sim-data" }}
+</section>
+{% endif %}

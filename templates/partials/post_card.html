@@ -1,0 +1,14 @@
+{% load site_tags %}
+<a class="post-card" href="{{ post.get_absolute_url }}">
+  <div class="pc-img"><img src="{% img_url post.cover_image 'img/market-africa.jpg' %}" alt="{{ post.cover_image_alt|default:post.title }}" loading="lazy" width="640" height="360"></div>
+  <div class="pc-body">
+    <div class="meta">
+      {% if post.category %}<span class="cat">{{ post.category.name }}</span>{% endif %}
+      <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y" }}</time>
+      <span>{{ post.reading_minutes }} min read</span>
+    </div>
+    <h3>{{ post.title }}</h3>
+    {% if post.excerpt %}<p>{{ post.excerpt|truncatewords:26 }}</p>{% endif %}
+    <span class="link-arrow">Read article {% icon 'arrow-right' 16 %}</span>
+  </div>
+</a>

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block schema %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ContactPage","name":"{{ page.hero_title|escapejs }}","url":"{{ seo.canonical }}","mainEntity":{"@id":"{{ request.scheme }}://{{ request.get_host }}/#organization"}}
+</script>
+{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+
+<section class="section">
+  <div class="container contact-grid">
+    <div class="reveal">
+      {% if page.intro_heading %}<h2>{{ page.intro_heading }}</h2>{% endif %}
+      {% if page.intro_body %}<div class="prose" style="margin-bottom:28px">{{ page.intro_body|safe }}</div>{% endif %}
+      <div class="contact-list">
+        {% if site.email %}<div class="contact-item"><span class="ci-icon">{% icon 'mail' 20 %}</span><div><strong>General enquiries</strong><a href="mailto:{{ site.email }}">{{ site.email }}</a></div></div>{% endif %}
+        {% if site.partnerships_email %}<div class="contact-item"><span class="ci-icon">{% icon 'handshake' 20 %}</span><div><strong>Partnerships</strong><a href="mailto:{{ site.partnerships_email }}">{{ site.partnerships_email }}</a></div></div>{% endif %}
+        {% if site.support_email %}<div class="contact-item"><span class="ci-icon">{% icon 'shield' 20 %}</span><div><strong>User support</strong><a href="mailto:{{ site.support_email }}">{{ site.support_email }}</a></div></div>{% endif %}
+        {% if site.phone %}<div class="contact-item"><span class="ci-icon">{% icon 'tel' 20 %}</span><div><strong>Phone</strong><a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% if site.whatsapp %}<br><a href="https://wa.me/{{ site.whatsapp }}" target="_blank" rel="noopener">Chat on WhatsApp</a>{% endif %}</div></div>{% endif %}
+        {% if site.address %}<div class="contact-item"><span class="ci-icon">{% icon 'map-pin' 20 %}</span><div><strong>Office</strong><span>{{ site.address|linebreaksbr }}</span></div></div>{% endif %}
+        {% if site.office_hours %}<div class="contact-item"><span class="ci-icon">{% icon 'clock' 20 %}</span><div><strong>Office hours</strong><span>{{ site.office_hours }}</span></div></div>{% endif %}
+      </div>
+    </div>
+
+    <div class="form-card reveal reveal-d1" id="contact-form">
+      <span class="label">Message</span><h2 style="font-size:2rem">Send us a message.</h2>
+      <p style="color:var(--muted)">We usually reply within two business days.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="field has-error"><ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+        <div class="form-row">
+          {% include "partials/field.html" with field=form.name required=True %}
+          {% include "partials/field.html" with field=form.email required=True %}
+        </div>
+        <div class="form-row">
+          {% include "partials/field.html" with field=form.phone %}
+          {% include "partials/field.html" with field=form.country %}
+        </div>
+        <div class="form-row">
+          {% include "partials/field.html" with field=form.organization %}
+          {% include "partials/field.html" with field=form.topic %}
+        </div>
+        {% include "partials/field.html" with field=form.message required=True %}
+        <div class="hp-field" aria-hidden="true"><label for="{{ form.website.id_for_label }}">Leave empty</label>{{ form.website }}</div>
+        <button class="btn btn-ink btn-block" type="submit">Send message {% icon 'send' 18 %}</button>
+        <p style="font-size:.82rem;color:var(--muted);margin:14px 0 0;text-align:center">By sending this form you agree that we may contact you about your enquiry.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% if site.map_embed_url %}
+<section class="section" style="padding-top:0">
+  <div class="container"><iframe class="map-embed" src="{{ site.map_embed_url }}" title="Map of our office" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+</section>
+{% endif %}
+
+{% if faqs %}
+<section class="section section-soft">
+  <div class="container faq-split">
+    <div class="sticky"><span class="label">Partners</span><h2>Partnering with {{ site.site_name }}.</h2></div>
+    {% include "partials/faq_list.html" %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

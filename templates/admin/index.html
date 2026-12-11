@@ -1,0 +1,120 @@
+{% extends 'admin/base.html' %}
+{% load i18n humanize %}
+
+{% block title %}Dashboard | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block branding %}{% include "unfold/helpers/site_branding.html" %}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .sd { --sd-card:#fff; --sd-line:#e5e7eb; --sd-ink:#111827; --sd-muted:#6b7280; --sd-soft:#f8fafc; --sd-blue:#0f4f9e; --sd-sky:#3fb0e4; }
+  html.dark .sd { --sd-card:#111827; --sd-line:#1f2937; --sd-ink:#f3f4f6; --sd-muted:#9ca3af; --sd-soft:#0b1220; }
+  .sd { display:grid; gap:24px; }
+  .sd-welcome { border-radius:16px; padding:28px 32px; color:#dbeafe; background:linear-gradient(120deg,#0f4f9e,#0a1f44); position:relative; overflow:hidden; }
+  .sd-welcome::after { content:""; position:absolute; right:-80px; top:-80px; width:260px; height:260px; border-radius:50%; background:radial-gradient(circle,rgba(63,176,228,.5),transparent 70%); }
+  .sd-welcome h2 { color:#fff; font-size:1.5rem; font-weight:700; margin:0 0 4px; }
+  .sd-welcome p { margin:0; opacity:.85; }
+  .sd-grid4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+  .sd-grid2 { display:grid; grid-template-columns:3fr 2fr; gap:24px; }
+  @media (max-width:1100px){ .sd-grid4{grid-template-columns:repeat(2,minmax(0,1fr));} .sd-grid2{grid-template-columns:1fr;} }
+  @media (max-width:560px){ .sd-grid4{grid-template-columns:1fr;} }
+  .sd-card { background:var(--sd-card); border:1px solid var(--sd-line); border-radius:14px; padding:20px; color:var(--sd-ink); }
+  a.sd-card { display:block; transition:transform .15s, box-shadow .15s, border-color .15s; }
+  a.sd-card:hover { transform:translateY(-2px); border-color:var(--sd-sky); box-shadow:0 10px 24px -14px rgba(15,79,158,.45); }
+  .sd-kpi-top { display:flex; justify-content:space-between; align-items:center; color:var(--sd-muted); font-size:.85rem; font-weight:600; }
+  .sd-kpi-top .material-symbols-outlined { color:var(--sd-blue); background:rgba(63,176,228,.15); border-radius:10px; padding:6px; font-size:20px; }
+  html.dark .sd-kpi-top .material-symbols-outlined { color:#7fd0f5; }
+  .sd-kpi-val { font-size:2rem; font-weight:700; margin:8px 0 2px; color:var(--sd-ink); }
+  .sd-kpi-foot { font-size:.8rem; color:var(--sd-muted); }
+  .sd-h { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .sd-h h3 { font-size:1rem; font-weight:700; margin:0; color:var(--sd-ink); }
+  .sd-h a { font-size:.85rem; color:var(--sd-blue); font-weight:600; }
+  html.dark .sd-h a { color:#7fd0f5; }
+  .sd-list { display:grid; }
+  .sd-row { display:flex; gap:12px; align-items:center; padding:11px 0; border-top:1px solid var(--sd-line); }
+  .sd-row:first-child { border-top:0; }
+  .sd-row .sd-main { flex:1; min-width:0; }
+  .sd-row strong { display:block; font-size:.9rem; color:var(--sd-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sd-row span.sd-sub { display:block; font-size:.8rem; color:var(--sd-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sd-av { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:.85rem; background:linear-gradient(135deg,#0f4f9e,#3fb0e4); flex-shrink:0; }
+  .sd-pill { font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; }
+  .sd-new { background:#fee2e2; color:#b91c1c; } .sd-in_progress { background:#fef3c7; color:#92400e; } .sd-closed { background:#dcfce7; color:#166534; }
+  .sd-published { background:#dcfce7; color:#166534; } .sd-draft { background:#f3f4f6; color:#4b5563; }
+  .sd-bars { display:flex; align-items:flex-end; gap:6px; height:120px; padding-top:8px; }
+  .sd-bar { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; gap:4px; }
+  .sd-bar i { display:block; width:100%; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,#3fb0e4,#0f4f9e); min-height:3px; }
+  .sd-bar small { font-size:.62rem; color:var(--sd-muted); white-space:nowrap; }
+  .sd-quick { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .sd-quick a { display:flex; align-items:center; gap:10px; padding:12px; border-radius:12px; border:1px solid var(--sd-line); color:var(--sd-ink); font-weight:600; font-size:.88rem; transition:.15s; background:var(--sd-soft); }
+  .sd-quick a:hover { border-color:var(--sd-sky); color:var(--sd-blue); }
+  .sd-quick .material-symbols-outlined { color:var(--sd-blue); font-size:20px; }
+  html.dark .sd-quick .material-symbols-outlined { color:#7fd0f5; }
+  .sd-empty { color:var(--sd-muted); font-size:.9rem; padding:18px 0; text-align:center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sd">
+  <div class="sd-welcome">
+    <h2>Welcome back{% if request.user.first_name %}, {{ request.user.first_name }}{% endif %}</h2>
+    <p>Manage every page, image, contact detail and article on the Saleysan website from here. Changes go live as soon as you save.</p>
+  </div>
+
+  <div class="sd-grid4">
+    {% for k in kpis %}
+    <a class="sd-card" href="{{ k.link }}">
+      <div class="sd-kpi-top"><span>{{ k.title }}</span><span class="material-symbols-outlined">{{ k.icon }}</span></div>
+      <div class="sd-kpi-val">{{ k.value }}</div>
+      <div class="sd-kpi-foot">{{ k.footer }}</div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="sd-grid2">
+    <div class="sd-card">
+      <div class="sd-h"><h3>Recent contact messages</h3><a href="{% url 'admin:core_contactmessage_changelist' %}">View inbox →</a></div>
+      <div class="sd-list">
+        {% for m in recent_messages %}
+        <a class="sd-row" href="{% url 'admin:core_contactmessage_change' m.pk %}">
+          <span class="sd-av">{{ m.name|first|upper }}</span>
+          <span class="sd-main"><strong>{{ m.name }} · {{ m.get_topic_display }}</strong><span class="sd-sub">{{ m.message|truncatechars:90 }}</span></span>
+          <span class="sd-pill sd-{{ m.status }}">{{ m.get_status_display }}</span>
+          <span class="sd-sub" style="width:70px;text-align:right">{{ m.created_at|naturaltime|truncatewords:2 }}</span>
+        </a>
+        {% empty %}<div class="sd-empty">No messages yet. Submissions from the Contact page will appear here.</div>{% endfor %}
+      </div>
+    </div>
+
+    <div style="display:grid;gap:24px">
+      <div class="sd-card">
+        <div class="sd-h"><h3>Messages · last 14 days</h3></div>
+        <div class="sd-bars">
+          {% for d in message_days %}
+          <div class="sd-bar" title="{{ d.label }}: {{ d.count }}"><i style="height:{{ d.pct }}%"></i><small>{% if forloop.first or forloop.last or forloop.counter == 7 %}{{ d.label }}{% else %}&nbsp;{% endif %}</small></div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="sd-card">
+        <div class="sd-h"><h3>Quick actions</h3></div>
+        <div class="sd-quick">
+          {% for q in quick_links %}
+          <a href="{{ q.link }}"{% if q.external %} target="_blank" rel="noopener"{% endif %}><span class="material-symbols-outlined">{{ q.icon }}</span>{{ q.title }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sd-card">
+    <div class="sd-h"><h3>Latest articles</h3><a href="{% url 'admin:core_post_add' %}">+ New article</a></div>
+    <div class="sd-list">
+      {% for p in recent_posts %}
+      <a class="sd-row" href="{% url 'admin:core_post_change' p.pk %}">
+        <span class="sd-main"><strong>{{ p.title }}</strong><span class="sd-sub">{{ p.category.name|default:"Uncategorised" }} · {{ p.published_at|date:"M j, Y" }}</span></span>
+        <span class="sd-pill sd-{{ p.status }}">{{ p.get_status_display }}</span>
+      </a>
+      {% empty %}<div class="sd-empty">No articles yet.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

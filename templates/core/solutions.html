@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+{% include "partials/intro.html" %}
+
+{% if people_services %}
+<section class="section section-white" id="people">
+  <div class="container two-lists">
+    <div class="reveal">
+      <span class="label">For people & families</span>
+      <h2>Move money home. No app required.</h2>
+      <p class="lead">Everything runs through a USSD menu, so it works on the phone people already own, on any GSM network, with zero data.</p>
+      <a class="text-link" href="{% url 'core:how_it_works' %}">See how it works {% icon 'arrow-right' 16 %}</a>
+    </div>
+    <ol class="ilist" style="border-top:1px solid var(--ink)">
+      {% for s in people_services %}<li class="reveal"><span class="idx">{{ forloop.counter|stringformat:"02d" }}</span><div><h4>{{ s.title }}</h4><p>{{ s.summary }}</p></div></li>{% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{% if business_services %}
+<section class="section section-dark on-dark" id="partners">
+  <div class="container two-lists">
+    <div class="reveal">
+      <span class="label">For operators & partners</span>
+      <h2>Infrastructure for operators, wallets and institutions.</h2>
+      <p class="lead" style="color:#9fb0c8">One integration opens cross-border corridors for your subscribers, with compliance built in from day one.</p>
+      <a class="btn btn-signal" href="{% url 'core:contact' %}?topic=partnership">Talk partnerships {% icon 'arrow-right' 18 %}</a>
+    </div>
+    <ol class="ilist" style="border-top:1px solid #44567a">
+      {% for s in business_services %}<li class="reveal"><span class="idx">{{ forloop.counter|stringformat:"02d" }}</span><div><h4>{{ s.title }}</h4><p>{{ s.summary }}</p></div></li>{% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{% if markets %}
+<section class="section" id="markets">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">Focus markets</span><h2>Built for high-mobile, low-connectivity regions.</h2></div>
+    <div class="panels">
+      {% for m in markets %}
+      <article class="panel reveal">
+        <img src="{% img_url m.image 'img/market-africa.jpg' %}" alt="" loading="lazy">
+        <div class="panel-body">
+          <span class="idx">{{ forloop.counter|stringformat:"02d" }} / {{ markets|length|stringformat:"02d" }}</span>
+          <h3>{{ m.name }}</h3><p>{{ m.description }}</p>
+          {% if m.country_list %}<div class="chips">{% for c in m.country_list %}<span class="chip">{{ c }}</span>{% endfor %}</div>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if partners %}
+<section class="section section-soft">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">Integrations</span><h2>Networks we're designed to connect.</h2></div>
+    <div class="partner-grid reveal">
+      {% for p in partners %}
+      <a class="partner" href="{{ p.website|default:'#' }}"{% if p.website %} target="_blank" rel="noopener"{% endif %}>
+        {% if p.logo %}<img src="{{ p.logo.url }}" alt="{{ p.name }}" loading="lazy">{% else %}{{ p.name }}{% endif %}
+        <small>{{ p.get_category_display }}</small>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<section class="section">
+  <div class="container">
+    <div class="grid grid-3" style="gap:48px">
+      {% for t in testimonials %}
+      <figure class="quote-card reveal" style="margin:0">
+        {% icon 'quote' 24 %}<blockquote>{{ t.quote }}</blockquote>
+        <figcaption class="person">{% if t.photo %}<img class="avatar" src="{{ t.photo.url }}" alt="" loading="lazy">{% else %}<span class="avatar">{{ t.name|first }}</span>{% endif %}<div><strong>{{ t.name }}</strong><span>{{ t.role }}</span></div></figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

@@ -1,0 +1,160 @@
+{% load static site_tags %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ seo.title|default:site.site_name }}{% endblock %}</title>
+  <meta name="description" content="{{ seo.description }}">
+  {% if seo.noindex %}<meta name="robots" content="noindex, follow">{% else %}<meta name="robots" content="index, follow, max-image-preview:large">{% endif %}
+  <link rel="canonical" href="{{ seo.canonical }}">
+  <meta name="theme-color" content="#f4f1ea">
+
+  {# Open Graph / Twitter #}
+  <meta property="og:site_name" content="{{ site.site_name }}">
+  <meta property="og:type" content="{{ seo.type|default:'website' }}">
+  <meta property="og:title" content="{{ seo.og_title|default:seo.title }}">
+  <meta property="og:description" content="{{ seo.description }}">
+  <meta property="og:url" content="{{ seo.canonical }}">
+  <meta property="og:image" content="{% if seo.image %}{{ seo.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/og-default.jpg' %}{% endif %}">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  {% if site.twitter_handle %}<meta name="twitter:site" content="@{{ site.twitter_handle }}">{% endif %}
+  {% block extra_meta %}{% endblock %}
+  {% if site.google_site_verification %}<meta name="google-site-verification" content="{{ site.google_site_verification }}">{% endif %}
+
+  <link rel="icon" type="image/png" href="{% img_url site.favicon 'img/favicon.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=3">
+  {% block preload %}{% endblock %}
+
+  {% org_schema %}
+  {% breadcrumb_schema %}
+  {% block schema %}{% endblock %}
+
+  {% if site.google_analytics_id %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.google_analytics_id }}"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ site.google_analytics_id }}');</script>
+  {% endif %}
+  {% if site.extra_head_html %}{{ site.extra_head_html|safe }}{% endif %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="utility">
+    <div class="container">
+      <div class="u-left"><span class="dot" aria-hidden="true"></span>{% if site.ussd_code %}Dial {{ site.ussd_code }} on any GSM phone{% else %}Works on any GSM phone{% endif %} · no data needed</div>
+      <div class="u-right">
+        {% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+        <a href="{% url 'core:contact' %}?topic=partnership">For partners →</a>
+      </div>
+    </div>
+  </div>
+
+  {% if site.announcement_active and site.announcement_text %}
+  <div class="announcement">
+    {{ site.announcement_text }}
+    {% if site.announcement_url %} <a href="{{ site.announcement_url }}">Learn more →</a>{% endif %}
+  </div>
+  {% endif %}
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'core:home' %}" aria-label="{{ site.site_name }} home">
+        <img src="{% img_url site.logo 'img/logo.png' %}" alt="{{ site.site_name }} logo" width="117" height="40">
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Main">
+        {% for item in nav.main %}
+          <a href="{{ item.url }}"{% if item.active %} class="active" aria-current="page"{% endif %}>{{ item.label }}</a>
+        {% endfor %}
+        <div class="mobile-only"><a class="btn btn-primary btn-block" href="{{ site.header_cta_url }}">{{ site.header_cta_text }}</a></div>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-ink btn-sm" href="{{ site.header_cta_url }}">{{ site.header_cta_text }} {% icon 'arrow-right' 16 %}</a>
+        <button class="nav-toggle" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Open menu">
+          <span class="i-open">{% icon 'menu' 26 %}</span><span class="i-close" hidden>{% icon 'x' 26 %}</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="flash-wrap" role="status" aria-live="polite">
+    {% for message in messages %}
+      <div class="flash {{ message.tags }}">
+        {% if message.tags == 'success' %}{% icon 'check' 20 %}{% endif %}
+        <div>{{ message }}</div>
+        <button type="button" aria-label="Dismiss">{% icon 'x' 18 %}</button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer" id="footer">
+    <div class="container">
+      <div class="footer-top">
+        <h2>Money that crosses borders.{% if site.ussd_code %}<br>Just dial {{ site.ussd_code|keycaps }}{% endif %}</h2>
+        <div><a class="btn btn-signal" href="{{ site.header_cta_url }}">{{ site.header_cta_text }} {% icon 'arrow-right' 18 %}</a></div>
+      </div>
+      <div class="footer-grid">
+        <div>
+          <a class="footer-logo" href="{% url 'core:home' %}"><img src="{% img_url site.logo 'img/logo.png' %}" alt="{{ site.site_name }}" width="100" height="34" loading="lazy"></a>
+          <p>{{ site.footer_about|default:site.tagline }}</p>
+          {% if site.social_links %}
+          <div class="social">
+            {% for key, label, url in site.social_links %}
+              <a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ site.site_name }} on {{ label }}">{% icon key 18 %}</a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <div>
+          <h4>Company</h4>
+          <ul>
+            {% for item in nav.main %}<li><a href="{{ item.url }}">{{ item.label }}</a></li>{% endfor %}
+          </ul>
+        </div>
+        <div>
+          <h4>Get in touch</h4>
+          <ul class="footer-contact">
+            {% if site.email %}<li>{% icon 'mail' 16 %}<a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+            {% if site.phone %}<li>{% icon 'tel' 16 %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a></li>{% endif %}
+            {% if site.address %}<li>{% icon 'map-pin' 16 %}<span>{{ site.address|linebreaksbr }}</span></li>{% endif %}
+            {% if site.ussd_code %}<li>{% icon 'phone' 16 %}<span>Dial <strong style="color:#fff" class="mono">{{ site.ussd_code }}</strong></span></li>{% endif %}
+          </ul>
+        </div>
+        <div>
+          {% if site.newsletter_enabled %}
+          <h4>Stay in the loop</h4>
+          <p>News on launches, new corridors and partnerships. No spam.</p>
+          <form class="newsletter" method="post" action="{% url 'core:subscribe' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <label for="nl-email" class="sr-only">Email address</label>
+            <input id="nl-email" type="email" name="email" placeholder="Your email address" required autocomplete="email">
+            <button class="btn btn-signal btn-sm" type="submit">Subscribe</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {% now "Y" %} {{ site.copyright_text }}</span>
+        {% if nav.footer_pages %}
+        <ul>
+          {% for p in nav.footer_pages %}<li><a href="{{ p.url }}">{{ p.label }}</a></li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/site.js' %}?v=2" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

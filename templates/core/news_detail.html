@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block extra_meta %}
+<meta property="article:published_time" content="{{ post.published_at|date:'c' }}">
+<meta property="article:modified_time" content="{{ post.updated_at|date:'c' }}">
+{% if post.category %}<meta property="article:section" content="{{ post.category.name }}">{% endif %}
+{% endblock %}
+
+{% block schema %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"NewsArticle","headline":"{{ post.title|escapejs }}","description":"{{ seo.description|escapejs }}","image":["{% if seo.image %}{{ seo.image }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% img_url None 'img/og-default.jpg' %}{% endif %}"],"datePublished":"{{ post.published_at|date:'c' }}","dateModified":"{{ post.updated_at|date:'c' }}","author":{"@type":"Organization","name":"{{ post.author_name|default:site.site_name|escapejs }}"},"publisher":{"@id":"{{ request.scheme }}://{{ request.get_host }}/#organization"},"mainEntityOfPage":"{{ seo.canonical }}"}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero article-hero">
+  <div class="container">
+    <div class="article-wrap">
+      <ol class="breadcrumbs" aria-label="Breadcrumb">
+        <li><a href="{% url 'core:home' %}">Home</a></li>
+        {% for c in breadcrumbs %}<li>{% if forloop.last %}<span aria-current="page">Article</span>{% else %}<a href="{{ c.url }}">{{ c.label }}</a>{% endif %}</li>{% endfor %}
+      </ol>
+      {% if post.category %}<a class="label" href="{{ post.category.get_absolute_url }}">{{ post.category.name }}</a>{% endif %}
+      <h1>{{ post.title }}</h1>
+      <div class="meta">
+        <span>By {{ post.author_name|default:site.site_name }}</span>
+        <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"F j, Y" }}</time>
+        <span>{{ post.reading_minutes }} min read</span>
+        {% if not post.is_live %}<span class="badge badge-future">Preview — not published</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  {% if post.cover_image %}
+  <figure class="article-cover"><img src="{{ post.cover_image.url }}" alt="{{ post.cover_image_alt|default:post.title }}" fetchpriority="high"></figure>
+  {% else %}<div style="height:56px"></div>{% endif %}
+
+  <article class="article-wrap prose">
+    {% if post.excerpt %}<p class="lead" style="font-size:1.25rem;color:var(--ink)">{{ post.excerpt }}</p>{% endif %}
+    {{ post.body|safe }}
+
+    <div class="share">
+      <strong style="color:var(--ink);margin-right:6px">Share</strong>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ seo.canonical|urlencode }}" target="_blank" rel="noopener" aria-label="Share on LinkedIn">{% icon 'linkedin' 18 %}</a>
+      <a href="https://twitter.com/intent/tweet?url={{ seo.canonical|urlencode }}&text={{ post.title|urlencode }}" target="_blank" rel="noopener" aria-label="Share on X">{% icon 'x' 18 %}</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ seo.canonical|urlencode }}" target="_blank" rel="noopener" aria-label="Share on Facebook">{% icon 'facebook' 18 %}</a>
+      <a href="https://wa.me/?text={{ post.title|urlencode }}%20{{ seo.canonical|urlencode }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp">{% icon 'whatsapp' 18 %}</a>
+      <a href="mailto:?subject={{ post.title|urlencode }}&body={{ seo.canonical|urlencode }}" aria-label="Share by email">{% icon 'mail' 18 %}</a>
+    </div>
+  </article>
+</div>
+
+{% if related %}
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal"><span class="label">Keep reading</span><h2>Related articles.</h2></div>
+    <div class="grid grid-3" style="gap:48px 28px">{% for post in related %}<div class="reveal">{% include "partials/post_card.html" %}</div>{% endfor %}</div>
+  </div>
+</section>
+{% else %}<div style="height:80px"></div>{% endif %}
+{% endblock %}

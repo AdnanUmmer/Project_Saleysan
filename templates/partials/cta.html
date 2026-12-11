@@ -1,0 +1,17 @@
+{% load site_tags %}
+{% if page.cta_title %}
+<section class="section cta-section">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <span class="label" style="color:#bcd3f2">Partners</span>
+        <h2>{{ page.cta_title|mark }}</h2>
+        {% if page.cta_text %}<p>{{ page.cta_text }}</p>{% endif %}
+      </div>
+      {% if page.cta_button_text %}
+      <div><a class="btn btn-signal" href="{{ page.cta_button_url }}">{{ page.cta_button_text }} {% icon 'arrow-right' 18 %}</a></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}

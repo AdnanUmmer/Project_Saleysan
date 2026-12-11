@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load site_tags %}
+
+{% block schema %}
+{% if all_faqs %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{% for f in all_faqs %}{"@type":"Question","name":"{{ f.question|escapejs }}","acceptedAnswer":{"@type":"Answer","text":"{{ f.answer|striptags|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}]}
+</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+{% include "partials/intro.html" %}
+
+<section class="section">
+  <div class="container faq-split">
+    <div class="sticky">
+      <span class="label">Browse by topic</span>
+    {% if faq_groups|length > 1 %}
+    <div class="faq-tabs" role="tablist" aria-label="FAQ categories">
+      <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-faq-tab="all">All</button>
+      {% for g in faq_groups %}<button class="tab-btn" type="button" role="tab" aria-selected="false" data-faq-tab="{{ g.key }}">{{ g.label }}</button>{% endfor %}
+    </div>
+    {% endif %}
+      <p style="color:var(--muted);margin-top:24px">Didn't find your answer?</p>
+      <a class="text-link" href="{% url 'core:contact' %}">Ask our team {% icon 'arrow-right' 16 %}</a>
+    </div>
+    <div>
+    {% if all_faqs %}
+      {% include "partials/faq_list.html" with faqs=all_faqs open_first=True %}
+    {% else %}
+      <div class="empty">No questions yet — check back soon.</div>
+    {% endif %}
+    </div>
+  </div>
+</section>
+
+{% include "partials/cta.html" %}
+{% endblock %}

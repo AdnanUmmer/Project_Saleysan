@@ -1,0 +1,21 @@
+{% load site_tags %}
+{% if page.intro_heading or page.intro_body %}
+<section class="section">
+  <div class="container">
+    {% if page.intro_image %}
+    <div class="split">
+      <div class="reveal">
+        {% if page.intro_heading %}<h2>{{ page.intro_heading|mark }}</h2>{% endif %}
+        <div class="prose">{{ page.intro_body|safe }}</div>
+      </div>
+      <div class="card-frame wide reveal reveal-d1"><img src="{{ page.intro_image.url }}" alt="{{ page.intro_image_alt }}" loading="lazy"></div>
+    </div>
+    {% else %}
+    <div class="statement">
+      <div class="reveal">{% if page.intro_heading %}<h2>{{ page.intro_heading|mark }}</h2>{% endif %}</div>
+      <div class="prose reveal reveal-d1">{{ page.intro_body|safe }}</div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,9 @@
+{% load site_tags %}
+<div class="faq-list">
+  {% for f in faqs %}
+  <details class="faq-item" data-faq-cat="{{ f.category }}"{% if open_first and forloop.first %} open{% endif %}>
+    <summary>{{ f.question }} {% icon 'plus' 20 %}</summary>
+    <div class="faq-answer prose">{{ f.answer|safe }}</div>
+  </details>
+  {% endfor %}
+</div>

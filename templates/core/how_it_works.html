@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static site_tags %}
+
+{% block schema %}
+{% if steps %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"HowTo","name":"{{ page.hero_title|escapejs }}","description":"{{ seo.description|escapejs }}","step":[{% for s in steps %}{"@type":"HowToStep","position":{{ forloop.counter }},"name":"{{ s.title|escapejs }}","text":"{{ s.description|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]}
+</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% include "partials/page_hero.html" %}
+{% include "partials/intro.html" %}
+
+{% if steps %}
+<section class="section section-white">
+  <div class="container">
+    <div class="head-row">
+      <div class="section-head reveal"><span class="label">Step by step</span><h2>From dial to delivered.</h2></div>
+      <a class="text-link" href="#demo">Try it on the phone {% icon 'arrow-right' 16 %}</a>
+    </div>
+    {% for s in steps %}
+    <div class="step-row">
+      <div class="reveal">
+        <div class="step-big">{{ forloop.counter|stringformat:"02d" }}</div>
+        <h3 style="font-size:1.7rem">{{ s.title }}</h3>
+        <p class="lead" style="max-width:560px">{{ s.description }}</p>
+      </div>
+      <div class="reveal reveal-d1">
+        {% if s.phone_screen %}
+          {% with rows=s.phone_screen|lines %}
+          <div class="phone" role="img" aria-label="Phone screen: {{ s.title }}">
+            <div class="phone-screen">
+              <div class="ps-title">{{ rows.0 }}</div>
+              {% for r in rows|slice:"1:" %}<div>{{ r }}</div>{% endfor %}
+            </div>
+            <div class="phone-keys" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>*</span><span>0</span><span>#</span></div>
+          </div>
+          {% endwith %}
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/simulator.html" %}
+
+{% if faqs %}
+<section class="section">
+  <div class="container faq-split">
+    <div class="sticky">
+      <span class="label">Good to know</span>
+      <h2>Common questions.</h2>
+      <a class="text-link" href="{% url 'core:faq' %}">All questions {% icon 'arrow-right' 16 %}</a>
+    </div>
+    {% include "partials/faq_list.html" %}
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/simulator.js' %}?v=2" defer></script>{% endblock %}
