@@ -4,6 +4,8 @@
 #   bash setup.sh yourdomain.com you@example.com
 #   bash setup.sh                      # no domain yet: serves the site on the server's IP over http
 # Safe to run again: it skips what is already done.
+# Shared-server friendly: it only adds its own nginx site and service; it never touches the firewall,
+# other nginx sites or other apps (gunicorn listens on a private socket, not a port).
 set -euo pipefail
 
 DOMAIN="${1:-}"
@@ -22,7 +24,7 @@ as_app() { sudo -u "$APP_USER" -H bash -c "cd $APP && $*"; }
 say "Installing system packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y
-apt-get install -y python3 python3-venv python3-pip git nginx certbot python3-certbot-nginx ufw
+apt-get install -y python3 python3-venv python3-pip git nginx certbot python3-certbot-nginx
 
 say "Creating the app user and folders"
 id "$APP_USER" >/dev/null 2>&1 || useradd --system --create-home --home-dir "$ROOT" --shell /bin/bash "$APP_USER"
@@ -79,14 +81,13 @@ systemctl daemon-reload
 systemctl enable --now saleysan
 systemctl restart saleysan
 
-NAMES="${DOMAIN:+$DOMAIN }${DOMAIN:+www.$DOMAIN }$SERVER_IP"
+# With a domain, answer only for the domain so other sites keep the bare IP; without one, use the IP.
+if [ -n "$DOMAIN" ]; then NAMES="$DOMAIN"; for d in "${CERT_DOMAINS[@]}"; do [ "$d" = "-d" ] || [ "$d" = "$DOMAIN" ] || NAMES="$NAMES $d"; done; else NAMES="$SERVER_IP"; fi
 sed "s|DOMAIN_NAMES|$NAMES|" "$APP/deploy/nginx.conf" > /etc/nginx/sites-available/saleysan
 ln -sf /etc/nginx/sites-available/saleysan /etc/nginx/sites-enabled/saleysan
-rm -f /etc/nginx/sites-enabled/default
 nginx -t
 systemctl reload nginx
 
-ufw allow OpenSSH >/dev/null; ufw allow 'Nginx Full' >/dev/null; ufw --force enable >/dev/null
 
 if [ -n "$DOMAIN" ] && [ -n "$LE_EMAIL" ]; then
   say "HTTPS certificate for ${CERT_DOMAINS[*]}"
