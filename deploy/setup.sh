@@ -89,9 +89,10 @@ nginx -t
 systemctl reload nginx
 
 
-if [ -n "$DOMAIN" ] && [ -n "$LE_EMAIL" ]; then
+if [ -n "$DOMAIN" ]; then
   say "HTTPS certificate for ${CERT_DOMAINS[*]}"
-  if certbot --nginx --non-interactive --agree-tos --redirect -m "$LE_EMAIL" "${CERT_DOMAINS[@]}"; then
+  if [ -n "$LE_EMAIL" ]; then ACCOUNT=(-m "$LE_EMAIL"); else ACCOUNT=(--register-unsafely-without-email); fi
+  if certbot --nginx --non-interactive --agree-tos --redirect "${ACCOUNT[@]}" "${CERT_DOMAINS[@]}"; then
     sed -i "s|^DJANGO_HTTPS=.*|DJANGO_HTTPS=1|" "$APP/.env"
     systemctl restart saleysan
   else
